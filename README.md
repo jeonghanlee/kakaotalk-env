@@ -2,7 +2,7 @@
 
 [![Linter Run](https://github.com/jeonghanlee/kakaotalk-env/actions/workflows/linter.yml/badge.svg)](https://github.com/jeonghanlee/kakaotalk-env/actions/workflows/linter.yml)
 
-KakaoTalk Wine setup environment for Debian and Ubuntu Linux.
+KakaoTalk Wine setup environment for Debian, Ubuntu and Ubuntu-based Linux (for example Linux Mint).
 
 * Architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 * CLI Reference: [docs/KAKAOTALK_CLI.md](docs/KAKAOTALK_CLI.md)
@@ -24,6 +24,8 @@ Install Wine and the required font packages:
 ```bash
 bash scripts/UpdateWine4Debian.bash
 ```
+
+The script adds the WineHQ repository that matches your system. On Ubuntu derivatives such as Linux Mint it uses the Ubuntu base codename (`UBUNTU_CODENAME`, for example `noble`), because WineHQ has no repository for the derivative's own codename.
 
 Configure Wine before installing KakaoTalk:
 
@@ -91,6 +93,14 @@ Stop KakaoTalk:
 
 ```bash
 bash kakaotalk.bash stop
+```
+
+`stop` and `restart` end the Wine session (`wineboot --end-session --shutdown`) so KakaoTalk closes as on a Windows shutdown. Killing the process instead makes KakaoTalk ask for phone authentication again on the next start.
+
+Start KakaoTalk with an English or Japanese user interface (KakaoTalk PC supports `ko`, `en` and `ja`):
+
+```bash
+KAKAOTALK_LANG=en bash kakaotalk.bash start
 ```
 
 Restart KakaoTalk:

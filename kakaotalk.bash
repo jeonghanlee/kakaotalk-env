@@ -17,7 +17,7 @@
 #
 #   author  : Jeong Han Lee
 #   email   : jeonghan.lee@gmail.com
-#   version : 0.0.6
+#   version : 0.0.7
 
 set -euo pipefail
 
@@ -25,10 +25,12 @@ declare -g SC_SCRIPT
 
 SC_SCRIPT="$(realpath "$0")"
 
-declare -gr version="0.0.6"
+declare -gr version="0.0.7"
 
-declare -gr ProgramFiles1="${HOME}/.wine/drive_c/Program Files"
-declare -gr ProgramFiles2="${HOME}/.wine/drive_c/Program Files (x86)"
+declare -gr WinePrefix="${WINEPREFIX:-${HOME}/.wine}"
+declare -gr ProgramFiles1="${WinePrefix}/drive_c/Program Files"
+declare -gr ProgramFiles2="${WinePrefix}/drive_c/Program Files (x86)"
+declare -gr KakaoPref="${WinePrefix}/drive_c/users/${USER}/AppData/Local/Kakao/KakaoTalk/pref.ini"
 
 declare -gr KakaoTalk="/Kakao/KakaoTalk"
 declare -gr KakaoTalkPath1="${ProgramFiles1}${KakaoTalk}"
@@ -67,9 +69,30 @@ function get_ip
 }
 
 
+# Set the KakaoTalk UI language (ko, en or ja) before starting.
+# KakaoTalk rewrites pref.ini while it runs, so only edit it when it is stopped.
+function set_language
+{
+    local lang="${KAKAOTALK_LANG:-}"
+
+    [[ -n "$lang" ]] || return 0
+    [[ "$lang" =~ ^(ko|en|ja)$ ]] || die "KAKAOTALK_LANG must be ko, en or ja"
+    [[ -f "${KakaoPref}" ]] || return 0
+    pgrep -x KakaoTalk.exe > /dev/null && return 0
+
+    if grep -q '^LANG = ' "${KakaoPref}"; then
+        sed -i "s/^LANG = [a-z]*/LANG = ${lang}/" "${KakaoPref}"
+    else
+        sed -i "s/\\[KAKAO_TALK\\]\\r\\?$/&\\nLANG = ${lang}\\r/" "${KakaoPref}"
+    fi
+}
+
+
 function start_kakaotalk
 {
     local target
+
+    set_language
 
     if ! target="$(get_kakaotalk_path)"; then
         die "There is no path for KakaoTalk"
@@ -100,33 +123,24 @@ function stop_kakaotalk
     local name="KakaoTalk.exe"
     local pid
 
-    # If we can use an expect script, we can kill KakaoTalk process without sudo
-    # $ winedbg 
-    # $ info proc
-    # Wine-dbg>info proc
-    #  pid      threads  executable (all id:s are in hex)
-    # 00000061 1        'winedbg.exe'
-    # 00000023 4        'explorer.exe'
-    # 0000000e 5        'services.exe'
-    # 0000001e 4        \_ 'winedevice.exe'
-    # 00000019 3        \_ 'plugplay.exe'
-    # 00000011 4        \_ 'winedevice.exe'
-    # 00000008 55       'KakaoTalk.exe'
-    # Wine-dbg>attach 00000008
-    # 0x00000000f7f22067: int $0x80
-    # Wine-dbg>kill
-    # Wine-dbg>quit
-    # $
-    #
-    # It turns out, we don't need to be sudo. ;)
-    #
     if ! pid="$(pgrep -x "$name")"; then
         printf ">> Wine %s application is not running\n" "$name"
-    else
-        printf ">> Wine %s application was found with PID %s\n" "$name" "${pid}"
-        printf "%s\n" "   Killing the running application ...."
-        pkill -9 -x "$name"
+        return 0
     fi
+
+    # Killing the process makes KakaoTalk ask for phone authentication again on
+    # the next start. Ending the Wine session closes it like a Windows shutdown.
+    printf ">> Wine %s application was found with PID %s\n" "$name" "${pid}"
+    printf "%s\n" "   Closing the running application ...."
+    wineboot --end-session --shutdown > /dev/null 2>&1 || true
+
+    for _ in $(seq 1 30); do
+        pgrep -x "$name" > /dev/null || return 0
+        sleep 1
+    done
+
+    printf "%s\n" "   It did not close in 30 seconds, killing it ...."
+    pkill -9 -x "$name"
 }
 
 
