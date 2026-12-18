@@ -30,26 +30,49 @@ function pushdd { builtin pushd "$@" > /dev/null || exit 1; }
 function popdd  { builtin popd > /dev/null || exit 1; }
 
 
+function os_field
+{
+    local key="$1"
+
+    perl -ne "print \$1 if /^${key}=\"?([^\"\n]*)\"?/" /etc/os-release
+}
+
+
+# Print "<distro> <codename>" for the WineHQ repository.
+# Ubuntu derivatives (Linux Mint, Pop!_OS, Zorin, ...) use the Ubuntu base codename,
+# because WineHQ has no repository for their own codenames (e.g. Mint "zena").
 function which_os
 {
-    local codename
+    local id id_like codename distro
 
     if [[ ! -s /etc/os-release ]]; then
         printf "%s\n" "Cannot read /etc/os-release" >&2
         return 1
     fi
 
-    codename="$(perl -ne 'print $1 if /^VERSION_CODENAME="?([^"\n]*)"?/' /etc/os-release)"
+    id="$(os_field ID)"
+    id_like="$(os_field ID_LIKE)"
+
+    if [[ "$id" == "ubuntu" || " ${id_like} " == *" ubuntu "* ]]; then
+        distro="ubuntu"
+        codename="$(os_field UBUNTU_CODENAME)"
+        [[ -n "$codename" ]] || codename="$(os_field VERSION_CODENAME)"
+    else
+        distro="debian"
+        codename="$(os_field VERSION_CODENAME)"
+    fi
+
     if [[ -z "$codename" ]]; then
-        printf "%s\n" "VERSION_CODENAME is not defined in /etc/os-release" >&2
+        printf "%s\n" "Cannot detect the distribution codename in /etc/os-release" >&2
         return 1
     fi
 
-    printf "%s\n" "$codename"
+    printf "%s %s\n" "$distro" "$codename"
 }
 
 
-DEB="$(which_os)"
+read -r DISTRO DEB <<< "$(which_os)"
+printf ">>> WineHQ repository: %s %s\n" "${DISTRO}" "${DEB}"
 
 
 sudo apt install -y make wget fonts-nanum fonts-nanum-eco fonts-nanum-extra
@@ -62,7 +85,7 @@ sudo wget -O /etc/apt/keyrings/winehq-archive.key https://dl.winehq.org/wine-bui
 if [[ -f "/etc/apt/sources.list.d/winehq.list" ]]; then
     sudo rm -f /etc/apt/sources.list.d/winehq.list
 fi
-sudo wget -NP /etc/apt/sources.list.d/ https://dl.winehq.org/wine-builds/debian/dists/"${DEB}"/winehq-"${DEB}".sources
+sudo wget -NP /etc/apt/sources.list.d/ https://dl.winehq.org/wine-builds/"${DISTRO}"/dists/"${DEB}"/winehq-"${DEB}".sources
 popdd
 
 sudo apt update -y

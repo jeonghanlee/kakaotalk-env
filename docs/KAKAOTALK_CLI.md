@@ -6,7 +6,7 @@
 bash scripts/UpdateWine4Debian.bash
 ```
 
-Installs required packages, adds the WineHQ Debian repository for the detected Debian codename, updates apt metadata, and installs `winehq-stable`.
+Installs required packages, adds the WineHQ repository for the detected Debian codename, or the Ubuntu base codename on Ubuntu and its derivatives (Linux Mint and others), updates apt metadata, and installs `winehq-stable`.
 
 ---
 
@@ -94,7 +94,7 @@ Starts KakaoTalk through `kakaotalk.bash`.
 make stop
 ```
 
-Stops the running KakaoTalk process.
+Closes the running KakaoTalk process by ending the Wine session, so KakaoTalk keeps its login. If it does not close in 30 seconds, it is killed.
 
 ```bash
 make uninstall
@@ -109,6 +109,12 @@ Runs the KakaoTalk uninstaller through Wine.
 ```bash
 bash kakaotalk.bash start
 ```
+
+```bash
+KAKAOTALK_LANG=en bash kakaotalk.bash start
+```
+
+Sets the KakaoTalk UI language (`ko`, `en` or `ja`) in `pref.ini` before starting. The file is only edited while KakaoTalk is stopped.
 
 ```bash
 bash kakaotalk.bash stop
