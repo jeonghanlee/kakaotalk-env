@@ -8,7 +8,7 @@ This document covers the repository structure, setup flow, Wine runtime paths, a
 
 ## Overview
 
-`kakaotalk-env` provides a small Makefile-driven workflow and Bash wrapper for installing, starting, stopping, and uninstalling KakaoTalk under Wine on Debian-family Linux systems.
+`kakaotalk-env` provides a small Makefile-driven workflow and Bash wrapper for installing, starting, stopping, and uninstalling KakaoTalk under Wine on Debian, Ubuntu, and Ubuntu-based Linux systems such as Linux Mint.
 
 ## Provisioning Flow
 
@@ -43,7 +43,7 @@ kakaotalk-env/
 │   └── RULES_VARS                   # Variable inspection targets
 ├── kakaotalk.bash                   # Runtime start, stop, uninstall wrapper
 ├── scripts/
-│   ├── UpdateWine4Debian.bash       # Current Debian WineHQ setup helper
+│   ├── UpdateWine4Debian.bash       # Current WineHQ setup helper (Debian, Ubuntu)
 │   ├── updateWine4Debian11.bash     # Debian 11-specific helper
 │   └── updateWine4Debian12.bash     # Debian 12-specific helper
 ├── docs/                            # Technical documentation
@@ -54,9 +54,9 @@ kakaotalk-env/
 
 | Endpoint | Purpose | Source |
 |---|---|---|
-| `http://app.pc.kakao.com/talk/win32/KakaoTalk_Setup.exe` | KakaoTalk installer download | `configure/RELEASE` |
+| `https://app-pc.kakaocdn.net/talk/win32/KakaoTalk_Setup.exe` | KakaoTalk installer download | `configure/RELEASE` |
 | `https://dl.winehq.org/wine-builds/winehq.key` | WineHQ archive key | `scripts/UpdateWine4Debian.bash` |
-| `https://dl.winehq.org/wine-builds/debian/dists/<codename>/winehq-<codename>.sources` | WineHQ Debian source file | `scripts/UpdateWine4Debian.bash` |
+| `https://dl.winehq.org/wine-builds/<distro>/dists/<codename>/winehq-<codename>.sources` | WineHQ source file, `<distro>` is `debian` or `ubuntu` | `scripts/UpdateWine4Debian.bash` |
 
 ## Component Architecture
 
@@ -73,10 +73,10 @@ kakaotalk-env/
 
 ## OS / Platform Differences
 
-| Concern | Debian 11 | Debian 12 | Debian 13 / current helper |
+| Concern | Debian 11 helper | Debian 12 helper | Current helper (Debian 12, Debian 13, Ubuntu and its derivatives) |
 |---|---|---|---|
-| WineHQ source selection | Fixed `bullseye` helper | Fixed `bookworm` helper | Uses `VERSION_CODENAME` from `/etc/os-release` |
-| Repository key handling | Legacy `apt-key` helper | `/etc/apt/keyrings` | `/etc/apt/keyrings` |
+| WineHQ source selection | Fixed `bullseye` helper | Fixed `bookworm` helper | From `/etc/os-release`: `debian` repository with `VERSION_CODENAME`; on Ubuntu and its derivatives (`ID` or `ID_LIKE`), `ubuntu` repository with `UBUNTU_CODENAME` |
+| Repository key handling | Legacy `apt-key` helper | `/etc/apt/keyrings` | `/etc/apt/keyrings`, key stored in binary form with `gpg --dearmor` |
 | Default workflow | Compatibility helper | Compatibility helper | `scripts/UpdateWine4Debian.bash` |
 
 ## Variable Scoping

@@ -9,6 +9,18 @@ KakaoTalk Wine setup environment for Debian, Ubuntu and Ubuntu-based Linux (for 
 * Debian 10 compatibility note: [docs/Debian10.md](docs/Debian10.md)
 * Wine setup helper: `scripts/UpdateWine4Debian.bash`
 
+## Supported Systems
+
+`scripts/UpdateWine4Debian.bash` installs `winehq-stable` on Debian, Ubuntu and Ubuntu-based systems. The installation is verified on the following systems; other releases and derivatives take the same path and are not verified:
+
+| System | WineHQ repository |
+|---|---|
+| Debian 12 | `debian bookworm` |
+| Debian 13 | `debian trixie` |
+| Ubuntu 24.04 | `ubuntu noble` |
+| Ubuntu 26.04 | `ubuntu resolute` |
+| Linux Mint 22.3 | `ubuntu noble` |
+
 ## Prerequisites
 
 The user account must be able to run `sudo`. On a default Debian installation, add the account to the `sudo` group from a privileged shell:

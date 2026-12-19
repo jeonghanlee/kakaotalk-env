@@ -17,7 +17,7 @@
 #
 #   author  : Jeong Han Lee
 #   email   : jeonghan.lee@gmail.com
-#   version : 0.0.2
+#   version : 0.0.3
 
 set -euo pipefail
 
@@ -71,17 +71,19 @@ function which_os
 }
 
 
-read -r DISTRO DEB <<< "$(which_os)"
+OS_INFO="$(which_os)"
+read -r DISTRO DEB <<< "${OS_INFO}"
 printf ">>> WineHQ repository: %s %s\n" "${DISTRO}" "${DEB}"
 
 
-sudo apt install -y make wget fonts-nanum fonts-nanum-eco fonts-nanum-extra
+sudo apt install -y make wget gnupg fonts-nanum fonts-nanum-eco fonts-nanum-extra
 
 sudo dpkg --add-architecture i386
 
 pushdd "${SC_TOP}"
 sudo mkdir -pm755 /etc/apt/keyrings
-sudo wget -O /etc/apt/keyrings/winehq-archive.key https://dl.winehq.org/wine-builds/winehq.key
+# The key is stored in binary form, because apt 3.2 on Ubuntu 26.04 ignores an armored key file.
+wget -qO - https://dl.winehq.org/wine-builds/winehq.key | sudo gpg --dearmor --yes -o /etc/apt/keyrings/winehq-archive.key -
 if [[ -f "/etc/apt/sources.list.d/winehq.list" ]]; then
     sudo rm -f /etc/apt/sources.list.d/winehq.list
 fi
