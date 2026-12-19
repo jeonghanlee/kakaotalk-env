@@ -1,0 +1,70 @@
+---
+name: Wine Setup
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    name: ${{ matrix.system }}
+    runs-on: ubuntu-latest
+    container: ${{ matrix.image }}
+    timeout-minutes: 30
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {system: Debian 12, image: 'debian:12', id: debian, codename: bookworm}
+          - {system: Debian 13, image: 'debian:13', id: debian, codename: trixie}
+          - {system: Ubuntu 24.04, image: 'ubuntu:24.04', id: ubuntu, codename: noble}
+          - {system: Ubuntu 26.04, image: 'ubuntu:26.04', id: ubuntu, codename: resolute}
+          - system: Linux Mint 22.3
+            image: linuxmintd/mint22.3-amd64
+            id: linuxmint
+            codename: zena
+            # The image carries the Ubuntu os-release; Mint's own base-files replaces it.
+            # When this version is gone, take the packages.linuxmint.com one listed by
+            # "apt-get update && apt-cache madison base-files" in the image.
+            prepare: --allow-downgrades base-files=13ubuntu10mint22.3.0
+
+    defaults:
+      run:
+        shell: bash
+
+    env:
+      DEBIAN_FRONTEND: noninteractive
+
+    steps:
+      - name: Prepare a desktop-like system
+        env:
+          PREPARE: ${{ matrix.prepare }}
+        run: |
+          apt-get update -qq
+          # shellcheck disable=SC2086
+          apt-get install -y -qq ${PREPARE} sudo perl tzdata > /dev/null
+
+      - name: Confirm the system under test
+        env:
+          EXPECTED_ID: ${{ matrix.id }}
+          EXPECTED_CODENAME: ${{ matrix.codename }}
+        run: |
+          grep -x "ID=${EXPECTED_ID}" /etc/os-release
+          grep -x "VERSION_CODENAME=${EXPECTED_CODENAME}" /etc/os-release
+
+      - name: Checkout Code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Run the Wine setup script
+        run: |
+          # "yes" ends with SIGPIPE, so only the status of the script counts.
+          set +o pipefail
+          yes | bash scripts/UpdateWine4Debian.bash
