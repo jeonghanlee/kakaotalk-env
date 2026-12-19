@@ -53,7 +53,7 @@ kakaotalk-env/
 ## Network / Inventory
 
 | Endpoint | Purpose | Source |
-|---|---|---|
+| --- | --- | --- |
 | `https://app-pc.kakaocdn.net/talk/win32/KakaoTalk_Setup.exe` | KakaoTalk installer download | `configure/RELEASE` |
 | `https://dl.winehq.org/wine-builds/winehq.key` | WineHQ archive key | `scripts/UpdateWine4Debian.bash` |
 | `https://dl.winehq.org/wine-builds/<distro>/dists/<codename>/winehq-<codename>.sources` | WineHQ source file, `<distro>` is `debian` or `ubuntu` | `scripts/UpdateWine4Debian.bash` |
@@ -61,7 +61,7 @@ kakaotalk-env/
 ## Component Architecture
 
 | Component | Responsibility |
-|---|---|
+| --- | --- |
 | `Makefile` | Defines `TOP` and includes `configure/CONFIG` and `configure/RULES` |
 | `configure/RELEASE` | Defines installer name, source URL, and source version label |
 | `configure/CONFIG_SITE` | Defines Wine registry path, default font, and changelog filename |
@@ -74,7 +74,7 @@ kakaotalk-env/
 ## OS / Platform Differences
 
 | Concern | Debian 11 helper | Debian 12 helper | Current helper (Debian 12, Debian 13, Ubuntu and its derivatives) |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | WineHQ source selection | Fixed `bullseye` helper | Fixed `bookworm` helper | From `/etc/os-release`: `debian` repository with `VERSION_CODENAME`; on Ubuntu and its derivatives (`ID` or `ID_LIKE`), `ubuntu` repository with `UBUNTU_CODENAME` |
 | Repository key handling | Legacy `apt-key` helper | `/etc/apt/keyrings` | `/etc/apt/keyrings`, key stored in binary form with `gpg --dearmor` |
 | Default workflow | Compatibility helper | Compatibility helper | `scripts/UpdateWine4Debian.bash` |
@@ -82,7 +82,7 @@ kakaotalk-env/
 ## Variable Scoping
 
 | Scope | File | Contents |
-|---|---|---|
+| --- | --- | --- |
 | Project identity | `configure/RELEASE` | `APPNAME`, `SRC_BASE_URL`, `SRC_NAME`, `SRC_URL`, `SRC_VERSION` |
 | Site overrides | `configure/CONFIG_SITE` | `WINE_CFG`, `DEFAULT_FONT`, `MD_FILE` |
 | Derived variables | `configure/CONFIG_VARS` | `KAKAOTALK_CTL` |

@@ -14,7 +14,7 @@ KakaoTalk Wine setup environment for Debian, Ubuntu and Ubuntu-based Linux (for 
 `scripts/UpdateWine4Debian.bash` installs `winehq-stable` on Debian, Ubuntu and Ubuntu-based systems. The installation is verified on the following systems; other releases and derivatives take the same path and are not verified:
 
 | System | WineHQ repository |
-|---|---|
+| --- | --- |
 | Debian 12 | `debian bookworm` |
 | Debian 13 | `debian trixie` |
 | Ubuntu 24.04 | `ubuntu noble` |

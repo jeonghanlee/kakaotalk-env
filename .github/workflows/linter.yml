@@ -1,3 +1,4 @@
+---
 name: Linter Run
 
 on:
@@ -6,16 +7,29 @@ on:
   pull_request:
     branches: [master]
 
+permissions: {}
+
 jobs:
   build:
     name: Lint Code Base
     runs-on: ubuntu-latest
 
+    permissions:
+      contents: read
+      packages: read
+      statuses: write
+
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
       - name: Lint Code Base
-        uses: docker://github/super-linter:latest
+        uses: super-linter/super-linter@v9.0.0
         env:
-          VALIDATE_MD: true
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ENABLE_GITHUB_PULL_REQUEST_SUMMARY_COMMENT: false
           VALIDATE_BASH: true
+          VALIDATE_MARKDOWN: true
