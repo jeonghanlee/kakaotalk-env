@@ -43,9 +43,7 @@ kakaotalk-env/
 │   └── RULES_VARS                   # Variable inspection targets
 ├── kakaotalk.bash                   # Runtime start, stop, uninstall wrapper
 ├── scripts/
-│   ├── UpdateWine4Debian.bash       # Current WineHQ setup helper (Debian, Ubuntu)
-│   ├── updateWine4Debian11.bash     # Debian 11-specific helper
-│   └── updateWine4Debian12.bash     # Debian 12-specific helper
+│   └── UpdateWine4Debian.bash       # WineHQ setup helper (Debian, Ubuntu)
 ├── docs/                            # Technical documentation
 └── images/                          # Setup screenshots
 ```
@@ -73,11 +71,12 @@ kakaotalk-env/
 
 ## OS / Platform Differences
 
-| Concern | Debian 11 helper | Debian 12 helper | Current helper (Debian 12, Debian 13, Ubuntu and its derivatives) |
-| --- | --- | --- | --- |
-| WineHQ source selection | Fixed `bullseye` helper | Fixed `bookworm` helper | From `/etc/os-release`: `debian` repository with `VERSION_CODENAME`; on Ubuntu and its derivatives (`ID` or `ID_LIKE`), `ubuntu` repository with `UBUNTU_CODENAME` |
-| Repository key handling | Legacy `apt-key` helper | `/etc/apt/keyrings` | `/etc/apt/keyrings`, key stored in binary form with `gpg --dearmor` |
-| Default workflow | Compatibility helper | Compatibility helper | `scripts/UpdateWine4Debian.bash` |
+| Concern | `scripts/UpdateWine4Debian.bash` |
+| --- | --- |
+| WineHQ source selection | From `/etc/os-release`: `debian` repository with `VERSION_CODENAME`; on Ubuntu and its derivatives (`ID` or `ID_LIKE`), `ubuntu` repository with `UBUNTU_CODENAME` |
+| Unpublished codename | Stops when the source file cannot be downloaded, before the APT setup changes |
+| Repository source file | `winehq.list` and `winehq-*.sources` are replaced by one `winehq-<codename>.sources`; entries under other names stay |
+| Repository key handling | `/etc/apt/keyrings`, key stored in binary form with `gpg --dearmor` |
 
 ## Variable Scoping
 

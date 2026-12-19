@@ -8,7 +8,7 @@ bash scripts/UpdateWine4Debian.bash
 
 Installs required packages, stores the WineHQ archive key in `/etc/apt/keyrings`, adds the WineHQ repository for the detected Debian codename, or the Ubuntu base codename on Ubuntu and its derivatives (Linux Mint and others), updates apt metadata, and installs `winehq-stable`.
 
-The script stops before it changes the system when `/etc/os-release` gives no codename.
+The script removes `winehq.list` and the `winehq-*.sources` files in `/etc/apt/sources.list.d/`, then stores the source file of the detected codename. WineHQ entries under other names stay. It stops before it changes the APT setup when `/etc/os-release` gives no codename or the source file of the codename cannot be downloaded; on a system without `wget`, it installs `wget` first.
 
 ---
 

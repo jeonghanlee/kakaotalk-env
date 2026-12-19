@@ -21,14 +21,6 @@
 
 set -euo pipefail
 
-declare -g SC_SCRIPT
-
-SC_SCRIPT="$(realpath "$0")"
-SC_TOP="${SC_SCRIPT%/*}"
-
-function pushdd { builtin pushd "$@" > /dev/null || exit 1; }
-function popdd  { builtin popd > /dev/null || exit 1; }
-
 
 function os_field
 {
@@ -71,24 +63,49 @@ function which_os
 }
 
 
+# Download the WineHQ source file of the detected release into $3.
+# A codename that WineHQ does not publish ends here, before the APT setup changes.
+function fetch_sources
+{
+    local distro="$1" codename="$2" target="$3"
+    local url="https://dl.winehq.org/wine-builds/${distro}/dists/${codename}/winehq-${codename}.sources"
+    local status=0
+
+    wget -qO "${target}" "${url}" || status=$?
+
+    # wget exit status 8: the server answered with an error response.
+    if [[ "${status}" -eq 8 ]]; then
+        printf "The server returned an error for %s\n" "${url}" >&2
+        printf "WineHQ may not publish a repository for %s %s\n" "${distro}" "${codename}" >&2
+    elif [[ "${status}" -ne 0 ]]; then
+        printf "Cannot download %s (wget exit status %s)\n" "${url}" "${status}" >&2
+    fi
+
+    return "${status}"
+}
+
+
 OS_INFO="$(which_os)"
 read -r DISTRO DEB <<< "${OS_INFO}"
 printf ">>> WineHQ repository: %s %s\n" "${DISTRO}" "${DEB}"
 
 
+command -v wget > /dev/null || sudo apt install -y wget ca-certificates
+
+SOURCES_TMP="$(mktemp)"
+trap 'rm -f "${SOURCES_TMP}"' EXIT
+fetch_sources "${DISTRO}" "${DEB}" "${SOURCES_TMP}"
+
 sudo apt install -y make wget gnupg fonts-nanum fonts-nanum-eco fonts-nanum-extra
 
 sudo dpkg --add-architecture i386
 
-pushdd "${SC_TOP}"
 sudo mkdir -pm755 /etc/apt/keyrings
 # The key is stored in binary form, because apt 3.2 on Ubuntu 26.04 ignores an armored key file.
 wget -qO - https://dl.winehq.org/wine-builds/winehq.key | sudo gpg --dearmor --yes -o /etc/apt/keyrings/winehq-archive.key -
-if [[ -f "/etc/apt/sources.list.d/winehq.list" ]]; then
-    sudo rm -f /etc/apt/sources.list.d/winehq.list
-fi
-sudo wget -NP /etc/apt/sources.list.d/ https://dl.winehq.org/wine-builds/"${DISTRO}"/dists/"${DEB}"/winehq-"${DEB}".sources
-popdd
+# Replace the WineHQ source files: a release upgrade leaves the previous one behind.
+sudo rm -f /etc/apt/sources.list.d/winehq.list /etc/apt/sources.list.d/winehq-*.sources
+sudo install -m 644 "${SOURCES_TMP}" "/etc/apt/sources.list.d/winehq-${DEB}.sources"
 
 sudo apt update -y
 sudo apt install --install-recommends winehq-stable

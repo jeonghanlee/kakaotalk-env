@@ -21,6 +21,8 @@ KakaoTalk Wine setup environment for Debian, Ubuntu and Ubuntu-based Linux (for 
 | Ubuntu 26.04 | `ubuntu resolute` |
 | Linux Mint 22.3 | `ubuntu noble` |
 
+The script stops before it changes the APT setup when WineHQ publishes no repository for the detected codename, for example on a Debian derivative with its own codename.
+
 ## Prerequisites
 
 The user account must be able to run `sudo`. On a default Debian installation, add the account to the `sudo` group from a privileged shell:
