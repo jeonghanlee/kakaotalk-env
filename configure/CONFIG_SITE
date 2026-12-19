@@ -1,4 +1,4 @@
-WINE_CFG ?= $(HOME)/.wine/system.reg
+WINE_CFG ?= $(or $(WINEPREFIX),$(HOME)/.wine)/system.reg
 DEFAULT_FONT ?= NanumBarunGothic
 MD_FILE ?= ChangeLogs_en.md
 

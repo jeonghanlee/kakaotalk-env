@@ -58,7 +58,7 @@ Runs the full install workflow.
 make upgrade
 ```
 
-Downloads the installer, applies Wine font configuration, stops KakaoTalk if it is running, and runs the installer.
+Downloads the installer, applies Wine font configuration, stops KakaoTalk if it is running (which also closes every other program in the same Wine prefix), and runs the installer.
 
 ```bash
 make install
@@ -96,7 +96,7 @@ Starts KakaoTalk through `kakaotalk.bash`.
 make stop
 ```
 
-Closes the running KakaoTalk process by ending the Wine session, so KakaoTalk keeps its login. If it does not close in 30 seconds, it is killed.
+Closes the running KakaoTalk process by ending the Wine session, so KakaoTalk keeps its login. Every other program running in the same Wine prefix is closed too. If it does not close in 30 seconds, it is killed.
 
 ```bash
 make uninstall
@@ -125,6 +125,8 @@ bash kakaotalk.bash stop
 ```bash
 bash kakaotalk.bash restart
 ```
+
+`stop` and `restart` end the Wine session, so every other program running in the same Wine prefix is closed too.
 
 ```bash
 bash kakaotalk.bash uninstall

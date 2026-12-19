@@ -65,7 +65,7 @@ Install or reinstall KakaoTalk:
 make setup
 ```
 
-The setup workflow downloads the installer, updates the Wine shell font mapping, shows the configured font entries, stops any running KakaoTalk process, and starts the installer through Wine.
+The setup workflow downloads the installer, updates the Wine shell font mapping, shows the configured font entries, stops any running KakaoTalk process (which also closes every other program in the same Wine prefix), and starts the installer through Wine.
 
 Upgrade or reinstall from the latest downloaded installer:
 
@@ -107,7 +107,7 @@ Stop KakaoTalk:
 bash kakaotalk.bash stop
 ```
 
-`stop` and `restart` end the Wine session (`wineboot --end-session --shutdown`) so KakaoTalk closes as on a Windows shutdown. Killing the process instead makes KakaoTalk ask for phone authentication again on the next start.
+`stop` and `restart` end the Wine session (`wineboot --end-session --shutdown`) so KakaoTalk closes as on a Windows shutdown. Every other program running in the same Wine prefix is closed too. Killing the process instead makes KakaoTalk ask for phone authentication again on the next start.
 
 Start KakaoTalk with an English or Japanese user interface (KakaoTalk PC supports `ko`, `en` and `ja`):
 

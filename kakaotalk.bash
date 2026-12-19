@@ -30,11 +30,12 @@ declare -gr version="0.0.7"
 declare -gr WinePrefix="${WINEPREFIX:-${HOME}/.wine}"
 declare -gr ProgramFiles1="${WinePrefix}/drive_c/Program Files"
 declare -gr ProgramFiles2="${WinePrefix}/drive_c/Program Files (x86)"
-declare -gr KakaoPref="${WinePrefix}/drive_c/users/${USER}/AppData/Local/Kakao/KakaoTalk/pref.ini"
+declare -gr KakaoPref="${WinePrefix}/drive_c/users/${USER:-$(id -un)}/AppData/Local/Kakao/KakaoTalk/pref.ini"
 
 declare -gr KakaoTalk="/Kakao/KakaoTalk"
 declare -gr KakaoTalkPath1="${ProgramFiles1}${KakaoTalk}"
 declare -gr KakaoTalkPath2="${ProgramFiles2}${KakaoTalk}"
+declare -gr SessionTimeout=30
 
 function pushdd { builtin pushd "$@" > /dev/null || exit 1; }
 function popdd  { builtin popd > /dev/null || exit 1; }
@@ -71,20 +72,37 @@ function get_ip
 
 # Set the KakaoTalk UI language (ko, en or ja) before starting.
 # KakaoTalk rewrites pref.ini while it runs, so only edit it when it is stopped.
+# A request that cannot be applied prints the reason and does not block the start.
 function set_language
 {
     local lang="${KAKAOTALK_LANG:-}"
 
     [[ -n "$lang" ]] || return 0
     [[ "$lang" =~ ^(ko|en|ja)$ ]] || die "KAKAOTALK_LANG must be ko, en or ja"
-    [[ -f "${KakaoPref}" ]] || return 0
-    pgrep -x KakaoTalk.exe > /dev/null && return 0
-
-    if grep -q '^LANG = ' "${KakaoPref}"; then
+    if [[ ! -f "${KakaoPref}" ]]; then
+        skip_language "there is no ${KakaoPref} yet"
+    elif pgrep -x KakaoTalk.exe > /dev/null; then
+        skip_language "KakaoTalk is running"
+    elif grep -q '^LANG = ' "${KakaoPref}"; then
         sed -i "s/^LANG = [a-z]*/LANG = ${lang}/" "${KakaoPref}"
-    else
+    elif grep -q $'\\[KAKAO_TALK\\]\r\\?$' "${KakaoPref}"; then
         sed -i "s/\\[KAKAO_TALK\\]\\r\\?$/&\\nLANG = ${lang}\\r/" "${KakaoPref}"
+    else
+        skip_language "there is no [KAKAO_TALK] section in ${KakaoPref}"
     fi
+}
+
+function skip_language
+{
+    printf ">> KAKAOTALK_LANG was not applied: %s\n" "$1"
+}
+
+# Wait until every process of this Wine prefix has ended, so that a following
+# start is not closed together with the ending session.
+function wait_wine_session
+{
+    timeout "${SessionTimeout}" wineserver -w \
+        || printf "%s\n" "   The Wine session has not ended, continuing ...."
 }
 
 
@@ -132,15 +150,21 @@ function stop_kakaotalk
     # the next start. Ending the Wine session closes it like a Windows shutdown.
     printf ">> Wine %s application was found with PID %s\n" "$name" "${pid}"
     printf "%s\n" "   Closing the running application ...."
-    wineboot --end-session --shutdown > /dev/null 2>&1 || true
+    if ! wineboot --end-session --shutdown > /dev/null 2>&1; then
+        printf "%s\n" "   wineboot failed, KakaoTalk may not close cleanly ...."
+    fi
 
     for _ in $(seq 1 30); do
-        pgrep -x "$name" > /dev/null || return 0
+        if ! pgrep -x "$name" > /dev/null; then
+            wait_wine_session
+            return 0
+        fi
         sleep 1
     done
 
     printf "%s\n" "   It did not close in 30 seconds, killing it ...."
     pkill -9 -x "$name"
+    wait_wine_session
 }
 
 
